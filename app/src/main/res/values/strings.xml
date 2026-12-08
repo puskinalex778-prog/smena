@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">СменаОК</string>
+    <string name="widget_name">СменаОК — Мой график</string>
+    <string name="widget_description">Показывает сегодняшнюю смену с юмором и ближайшие 5 дней</string>
+</resources>

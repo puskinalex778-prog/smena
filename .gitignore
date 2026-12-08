@@ -1,0 +1,26 @@
+# Gradle & Build
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+*.ap_
+*.aab
+
+# Local config
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Keystores
+*.jks
+*.keystore
+
+# Release APK artifacts (optional: keep release/ out of git or commit if desired)
+release/*.apk
