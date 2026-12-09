@@ -209,6 +209,15 @@ fun DayActionSheet(
                             )
                         }
                     }
+                    val partnerShift = ShiftRepository.partnerShiftFor(state, resolved.date)
+                    if (partnerShift != null) {
+                        Text(
+                            text = "👥 ${state.partnerName}: ${partnerShift.title}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = partnerShift.accentColor
+                        )
+                    }
                 }
             }
 

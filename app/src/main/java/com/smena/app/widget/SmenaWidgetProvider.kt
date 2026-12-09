@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.widget.RemoteViews
 import com.smena.app.MainActivity
 import com.smena.app.R
@@ -77,10 +78,23 @@ class SmenaWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int
         ) {
             val state = ShiftRepository.loadState(context)
+            val isDark = state.darkTheme
             val today = LocalDate.now()
             val resolvedToday = ShiftRepository.resolveDay(state, today)
 
             val views = RemoteViews(context.packageName, R.layout.widget_smena)
+
+            // Theme colors for widget
+            val rootBgRes = if (isDark) R.drawable.widget_bg_dark else R.drawable.widget_bg
+            val pillBgRes = if (isDark) R.drawable.widget_day_pill_bg_dark else R.drawable.widget_day_pill_bg
+            val secondaryTextColor = if (isDark) Color.parseColor("#94A3B8") else Color.parseColor("#64748B")
+            val bodyTextColor = if (isDark) Color.parseColor("#E2E8F0") else Color.parseColor("#475569")
+            val dividerColor = if (isDark) Color.parseColor("#334155") else Color.parseColor("#E2E8F0")
+
+            views.setInt(R.id.widget_root, "setBackgroundResource", rootBgRes)
+            views.setInt(R.id.widget_divider, "setBackgroundColor", dividerColor)
+            views.setTextColor(R.id.widget_date_label, secondaryTextColor)
+            views.setTextColor(R.id.widget_humor, bodyTextColor)
 
             val openIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -110,20 +124,22 @@ class SmenaWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(R.id.widget_humor, ShiftHumor.phraseFor(resolvedToday))
 
-            val slotIds = listOf(
-                R.id.widget_d1_dow to R.id.widget_d1_badge,
-                R.id.widget_d2_dow to R.id.widget_d2_badge,
-                R.id.widget_d3_dow to R.id.widget_d3_badge,
-                R.id.widget_d4_dow to R.id.widget_d4_badge,
-                R.id.widget_d5_dow to R.id.widget_d5_badge
+            val slots = listOf(
+                Triple(R.id.widget_d1_box, R.id.widget_d1_dow, R.id.widget_d1_badge),
+                Triple(R.id.widget_d2_box, R.id.widget_d2_dow, R.id.widget_d2_badge),
+                Triple(R.id.widget_d3_box, R.id.widget_d3_dow, R.id.widget_d3_badge),
+                Triple(R.id.widget_d4_box, R.id.widget_d4_dow, R.id.widget_d4_badge),
+                Triple(R.id.widget_d5_box, R.id.widget_d5_dow, R.id.widget_d5_badge)
             )
 
-            slotIds.forEachIndexed { idx, (dowId, badgeId) ->
+            slots.forEachIndexed { idx, (boxId, dowId, badgeId) ->
                 val d = today.plusDays((idx + 1).toLong())
                 val r = ShiftRepository.resolveDay(state, d)
                 val dowLabel = "${dowShort[d.dayOfWeek] ?: ""} ${d.dayOfMonth}"
-                val badge = if (r.isSwap) "Зам" else r.effectiveShift.shortLabel
+                val badge = if (r.isSwap) "Зам" else if (state.calendarUseIcons) r.effectiveShift.iconEmoji else r.effectiveShift.shortLabel
+                views.setInt(boxId, "setBackgroundResource", pillBgRes)
                 views.setTextViewText(dowId, dowLabel)
+                views.setTextColor(dowId, secondaryTextColor)
                 views.setTextViewText(badgeId, badge)
                 views.setTextColor(badgeId, r.effectiveShift.colorHex.toInt())
             }

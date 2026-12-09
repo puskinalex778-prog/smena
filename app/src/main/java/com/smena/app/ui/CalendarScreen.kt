@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import com.smena.app.alarm.ShiftAlarmHelper
 import com.smena.app.data.ShiftHumor
 import com.smena.app.data.ShiftRepository
+import com.smena.app.export.PdfScheduleExporter
 import com.smena.app.model.AppState
 import com.smena.app.model.ResolvedDay
 import com.smena.app.model.ShiftType
@@ -241,8 +243,21 @@ fun CalendarScreen(
                             }
                         }
                     }
-                    IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
-                        Icon(Icons.Default.ChevronRight, contentDescription = "Следующий месяц", tint = colors.textPrimary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = {
+                                PdfScheduleExporter.exportAndShareMonth(context, state, currentMonth)
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.PictureAsPdf,
+                                contentDescription = "Экспорт в PDF",
+                                tint = Color(0xFFE11D48)
+                            )
+                        }
+                        IconButton(onClick = { currentMonth = currentMonth.plusMonths(1) }) {
+                            Icon(Icons.Default.ChevronRight, contentDescription = "Следующий месяц", tint = colors.textPrimary)
+                        }
                     }
                 }
 
@@ -280,8 +295,10 @@ fun CalendarScreen(
                             if (dayNum in 1..totalDays) {
                                 val date = currentMonth.atDay(dayNum)
                                 val resolved = ShiftRepository.resolveDay(state, date)
+                                val partnerShift = ShiftRepository.partnerShiftFor(state, date)
                                 CalendarDayCell(
                                     resolved = resolved,
+                                    partnerShift = partnerShift,
                                     isToday = date == today,
                                     useIcons = state.calendarUseIcons,
                                     isDark = colors.isDark,
@@ -570,6 +587,17 @@ private fun TodayHeroCard(
                         )
                     }
                 }
+
+                val partnerToday = ShiftRepository.partnerShiftFor(state, resolvedToday.date)
+                if (partnerToday != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "👥 ${state.partnerName}: сегодня ${partnerToday.title.lowercase()}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFFFEF08A)
+                    )
+                }
             }
         }
     }
@@ -578,6 +606,7 @@ private fun TodayHeroCard(
 @Composable
 private fun CalendarDayCell(
     resolved: ResolvedDay,
+    partnerShift: ShiftType?,
     isToday: Boolean,
     useIcons: Boolean,
     isDark: Boolean,
@@ -611,7 +640,7 @@ private fun CalendarDayCell(
 
     Box(
         modifier = modifier
-            .height(56.dp)
+            .height(if (partnerShift != null) 66.dp else 56.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(cellBg)
             .then(
@@ -695,6 +724,16 @@ private fun CalendarDayCell(
                         maxLines = 1
                     )
                 }
+            }
+
+            if (partnerShift != null) {
+                Text(
+                    text = if (useIcons) partnerShift.iconEmoji else partnerShift.shortLabel,
+                    fontSize = 8.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = partnerShift.accentColor,
+                    maxLines = 1
+                )
             }
         }
     }

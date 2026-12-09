@@ -48,6 +48,21 @@ object ShiftRepository {
         allSchedules(state).firstOrNull { it.id == state.activeScheduleId }
             ?: BuiltInSchedules.all.first()
 
+    fun partnerSchedule(state: AppState): SchedulePreset =
+        allSchedules(state).firstOrNull { it.id == state.partnerScheduleId }
+            ?: BuiltInSchedules.all.first()
+
+    fun partnerShiftFor(state: AppState, date: LocalDate): ShiftType? {
+        if (!state.partnerEnabled) return null
+        val schedule = partnerSchedule(state)
+        if (schedule.pattern.isEmpty()) return ShiftType.DAY_OFF
+        val anchor = runCatching { LocalDate.parse(state.partnerAnchorDateIso) }.getOrElse { LocalDate.now() }
+        val diff = ChronoUnit.DAYS.between(anchor, date)
+        val size = schedule.pattern.size.toLong()
+        val index = (((diff % size) + size) % size).toInt()
+        return schedule.pattern[index]
+    }
+
     fun baseShiftFor(state: AppState, date: LocalDate): ShiftType {
         val schedule = activeSchedule(state)
         if (schedule.pattern.isEmpty()) return ShiftType.DAY_OFF

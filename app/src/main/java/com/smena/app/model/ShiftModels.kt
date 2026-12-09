@@ -205,7 +205,11 @@ data class AppState(
     val dayAlarmMinute: Int = 30,
     val nightAlarmHour: Int = 18,
     val nightAlarmMinute: Int = 30,
-    val piggyPinCode: String? = null
+    val piggyPinCode: String? = null,
+    val partnerEnabled: Boolean = false,
+    val partnerName: String = "Напарник",
+    val partnerScheduleId: String = "preset_dnov",
+    val partnerAnchorDateIso: String = LocalDate.now().plusDays(1).toString()
 )
 
 data class ResolvedDay(

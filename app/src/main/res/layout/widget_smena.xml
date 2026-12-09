@@ -64,6 +64,7 @@
 
     <!-- Divider -->
     <View
+        android:id="@+id/widget_divider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="8dp"
@@ -79,6 +80,7 @@
 
         <!-- Day +1 -->
         <LinearLayout
+            android:id="@+id/widget_d1_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
@@ -109,6 +111,7 @@
 
         <!-- Day +2 -->
         <LinearLayout
+            android:id="@+id/widget_d2_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="2dp"
@@ -139,6 +142,7 @@
 
         <!-- Day +3 -->
         <LinearLayout
+            android:id="@+id/widget_d3_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="2dp"
@@ -169,6 +173,7 @@
 
         <!-- Day +4 -->
         <LinearLayout
+            android:id="@+id/widget_d4_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="2dp"
@@ -199,6 +204,7 @@
 
         <!-- Day +5 -->
         <LinearLayout
+            android:id="@+id/widget_d5_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"

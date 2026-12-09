@@ -35,6 +35,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -435,6 +436,116 @@ fun ScheduleScreen(
                         .height(46.dp)
                 ) {
                     Text("Сохранить и включить график", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        // Partner schedule comparison card
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = colors.card),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "График напарника / сравнение",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary
+                        )
+                        Text(
+                            text = "Показывать второй график на календаре",
+                            fontSize = 12.sp,
+                            color = colors.textSecondary
+                        )
+                    }
+                    Switch(
+                        checked = state.partnerEnabled,
+                        onCheckedChange = { onUpdateState(state.copy(partnerEnabled = it)) }
+                    )
+                }
+
+                if (state.partnerEnabled) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = state.partnerName,
+                        onValueChange = { onUpdateState(state.copy(partnerName = it)) },
+                        label = { Text("Имя (напарник / супруга / друг)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "График напарника:",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        allSchedules.forEach { preset ->
+                            FilterChip(
+                                selected = state.partnerScheduleId == preset.id,
+                                onClick = { onUpdateState(state.copy(partnerScheduleId = preset.id)) },
+                                label = { Text(preset.name, fontSize = 11.sp) }
+                            )
+                        }
+                    }
+
+                    val pSchedule = remember(state) { ShiftRepository.partnerSchedule(state) }
+                    val pAnchor = remember(state.partnerAnchorDateIso) {
+                        runCatching { LocalDate.parse(state.partnerAnchorDateIso) }.getOrElse { today }
+                    }
+                    val pTodayIdx = remember(pSchedule, pAnchor, today) {
+                        if (pSchedule.pattern.isEmpty()) 0
+                        else {
+                            val size = pSchedule.pattern.size.toLong()
+                            val diff = ChronoUnit.DAYS.between(pAnchor, today)
+                            (((diff % size) + size) % size).toInt()
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Какая смена у ${state.partnerName} сегодня?",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.textSecondary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        pSchedule.pattern.forEachIndexed { idx, st ->
+                            val isCurrent = idx == pTodayIdx
+                            FilterChip(
+                                selected = isCurrent,
+                                onClick = {
+                                    val newAnchor = today.minusDays(idx.toLong())
+                                    onUpdateState(state.copy(partnerAnchorDateIso = newAnchor.toString()))
+                                },
+                                label = {
+                                    Text("${idx + 1}. ${st.title}", fontSize = 11.sp)
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = st.accentColor,
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
                 }
             }
         }
