@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -52,17 +53,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.smena.app.alarm.ShiftAlarmHelper
 import com.smena.app.data.ShiftHumor
 import com.smena.app.data.ShiftRepository
 import com.smena.app.model.AppState
 import com.smena.app.model.ResolvedDay
 import com.smena.app.model.ShiftType
 import com.smena.app.model.SwapRole
+import com.smena.app.ui.theme.LocalSmenaColors
 import com.smena.app.ui.theme.SmenaBlueBright
 import com.smena.app.ui.theme.SmenaTextPrimary
 import com.smena.app.ui.theme.SmenaTextSecondary
@@ -83,6 +87,8 @@ fun DayActionSheet(
     onDismiss: () -> Unit,
     onUpdateState: (AppState) -> Unit
 ) {
+    val colors = LocalSmenaColors.current
+    val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeTab by remember {
         mutableStateOf(
@@ -144,7 +150,7 @@ fun DayActionSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = Color.White
+        containerColor = colors.card
     ) {
         Column(
             modifier = Modifier
@@ -552,6 +558,29 @@ fun DayActionSheet(
                     ) {
                         Text("Применить на этот день", fontWeight = FontWeight.Bold)
                     }
+                }
+            }
+
+            if (resolved.effectiveShift.isWork) {
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = {
+                        val (h, m) = ShiftAlarmHelper.defaultAlarmTimeFor(state, resolved.effectiveShift)
+                        ShiftAlarmHelper.createOneTimeAlarm(
+                            context = context,
+                            hour = h,
+                            minute = m,
+                            message = "СменаОК: ${resolved.effectiveShift.title}"
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                ) {
+                    Icon(Icons.Default.Alarm, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    val (h, m) = ShiftAlarmHelper.defaultAlarmTimeFor(state, resolved.effectiveShift)
+                    Text("Будильник на 1 раз (${String.format("%02d:%02d", h, m)})")
                 }
             }
 

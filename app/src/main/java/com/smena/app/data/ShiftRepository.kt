@@ -1,6 +1,8 @@
 package com.smena.app.data
 
 import android.content.Context
+import com.smena.app.alarm.ShiftReminderScheduler
+import com.smena.app.model.AdvanceEntry
 import com.smena.app.model.AppState
 import com.smena.app.model.BuiltInSchedules
 import com.smena.app.model.DayOverride
@@ -13,6 +15,7 @@ import com.smena.app.widget.SmenaWidgetProvider
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
@@ -35,6 +38,7 @@ object ShiftRepository {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_STATE, json.encodeToString(state)).apply()
         SmenaWidgetProvider.updateAllWidgets(context)
+        ShiftReminderScheduler.reschedule(context, state)
     }
 
     fun allSchedules(state: AppState): List<SchedulePreset> =
@@ -72,6 +76,35 @@ object ShiftRepository {
         else -> null
     }
 
+    fun parseShiftStartTime(state: AppState, type: ShiftType): LocalTime {
+        val raw = shiftTimeFor(state, type)?.substringBefore("–")?.substringBefore("-")?.trim()
+        return runCatching { LocalTime.parse(raw) }.getOrElse {
+            if (type.isNight && type != ShiftType.FULL_24) LocalTime.of(20, 0) else LocalTime.of(8, 0)
+        }
+    }
+
+    fun findNearestRest(state: AppState, from: LocalDate = LocalDate.now()): Pair<Long, ResolvedDay>? {
+        for (offset in 0L..60L) {
+            val d = from.plusDays(offset)
+            val r = resolveDay(state, d)
+            if (!r.effectiveShift.isWork) {
+                return offset to r
+            }
+        }
+        return null
+    }
+
+    fun findNextVacation(state: AppState, from: LocalDate = LocalDate.now()): Pair<Long, LocalDate>? {
+        for (offset in 0L..365L) {
+            val d = from.plusDays(offset)
+            val r = resolveDay(state, d)
+            if (r.effectiveShift == ShiftType.VACATION) {
+                return offset to d
+            }
+        }
+        return null
+    }
+
     fun applySingleOverride(
         state: AppState,
         date: LocalDate,
@@ -96,8 +129,8 @@ object ShiftRepository {
         shiftType: ShiftType,
         note: String = ""
     ): AppState {
-        val from = if (startDate.isBefore(endDate) || startDate == endDate) startDate else endDate
-        val to = if (startDate.isBefore(endDate) || startDate == endDate) endDate else startDate
+        val from = if (!startDate.isAfter(endDate)) startDate else endDate
+        val to = if (!startDate.isAfter(endDate)) endDate else startDate
         val updated = state.overrides.toMutableMap()
         var current = from
         var safety = 0
@@ -168,6 +201,21 @@ object ShiftRepository {
         return state.copy(overrides = updated)
     }
 
+    fun addAdvance(state: AppState, month: YearMonth, amount: Int, note: String): AppState {
+        if (amount <= 0) return state
+        val entry = AdvanceEntry(
+            id = "adv_${System.currentTimeMillis()}",
+            monthIso = month.toString(),
+            dateIso = LocalDate.now().toString(),
+            amount = amount,
+            note = note.trim().ifEmpty { "Аванс" }
+        )
+        return state.copy(advances = state.advances + entry)
+    }
+
+    fun removeAdvance(state: AppState, id: String): AppState =
+        state.copy(advances = state.advances.filterNot { it.id == id })
+
     fun computeMonthStats(state: AppState, month: YearMonth): MonthStats {
         var dayShifts = 0
         var nightShifts = 0
@@ -217,6 +265,9 @@ object ShiftRepository {
             }
         }
 
+        val monthKey = month.toString()
+        val advSum = state.advances.filter { it.monthIso == monthKey }.sumOf { it.amount }
+
         return MonthStats(
             dayShifts = dayShifts,
             nightShifts = nightShifts,
@@ -230,7 +281,14 @@ object ShiftRepository {
             swapDays = swaps,
             totalWorkShifts = dayShifts + nightShifts + full24Shifts + extraShifts,
             totalHours = hours,
-            estimatedIncome = income.toInt()
+            estimatedIncome = income.toInt(),
+            advancesTotal = advSum
         )
     }
+
+    fun computeYearStats(state: AppState, year: Int): List<Pair<YearMonth, MonthStats>> =
+        (1..12).map { m ->
+            val ym = YearMonth.of(year, m)
+            ym to computeMonthStats(state, ym)
+        }
 }

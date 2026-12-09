@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.AlertDialog
@@ -32,20 +33,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import com.smena.app.alarm.ShiftReminderScheduler
 import com.smena.app.data.ShiftRepository
+import com.smena.app.model.AppState
 import com.smena.app.ui.CalendarScreen
 import com.smena.app.ui.ScheduleScreen
+import com.smena.app.ui.SettingsScreen
 import com.smena.app.ui.StatsScreen
-import com.smena.app.ui.theme.SmenaBg
-import com.smena.app.ui.theme.SmenaBlue
+import com.smena.app.ui.theme.LocalSmenaColors
 import com.smena.app.ui.theme.SmenaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val initialState = ShiftRepository.loadState(this)
+        ShiftReminderScheduler.reschedule(this, initialState)
         setContent {
-            SmenaTheme {
-                SmenaApp()
+            var state by remember { mutableStateOf(initialState) }
+            val context = this
+            SmenaTheme(darkTheme = state.darkTheme) {
+                SmenaApp(
+                    state = state,
+                    onUpdateState = { newState ->
+                        state = newState
+                        ShiftRepository.saveState(context, newState)
+                    }
+                )
             }
         }
     }
@@ -54,24 +67,23 @@ class MainActivity : ComponentActivity() {
 private enum class MainTab(val title: String, val icon: ImageVector) {
     CALENDAR("Календарь", Icons.Default.CalendarMonth),
     SCHEDULE("График", Icons.Default.Tune),
-    STATS("Копилка", Icons.Default.Savings)
+    STATS("Копилка", Icons.Default.Savings),
+    SETTINGS("Настройки", Icons.Default.Settings)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SmenaApp() {
-    val context = LocalContext.current
-    var state by remember { mutableStateOf(ShiftRepository.loadState(context)) }
+fun SmenaApp(
+    state: AppState,
+    onUpdateState: (AppState) -> Unit
+) {
+    val colors = LocalSmenaColors.current
     var currentTab by remember { mutableStateOf(MainTab.CALENDAR) }
     var showWidgetTip by remember { mutableStateOf(false) }
-
-    val updateState: (com.smena.app.model.AppState) -> Unit = { newState ->
-        state = newState
-        ShiftRepository.saveState(context, newState)
-    }
+    var isPiggyUnlocked by remember { mutableStateOf(false) }
 
     Scaffold(
-        containerColor = SmenaBg,
+        containerColor = colors.bg,
         topBar = {
             TopAppBar(
                 title = {
@@ -82,7 +94,7 @@ fun SmenaApp() {
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = SmenaBlue
+                    containerColor = colors.topBar
                 ),
                 actions = {
                     IconButton(onClick = { showWidgetTip = true }) {
@@ -96,7 +108,7 @@ fun SmenaApp() {
             )
         },
         bottomBar = {
-            NavigationBar(containerColor = Color.White) {
+            NavigationBar(containerColor = colors.navBar) {
                 MainTab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = currentTab == tab,
@@ -114,9 +126,20 @@ fun SmenaApp() {
                 .padding(innerPadding)
         ) {
             when (currentTab) {
-                MainTab.CALENDAR -> CalendarScreen(state = state, onUpdateState = updateState)
-                MainTab.SCHEDULE -> ScheduleScreen(state = state, onUpdateState = updateState)
-                MainTab.STATS -> StatsScreen(state = state, onUpdateState = updateState)
+                MainTab.CALENDAR -> CalendarScreen(state = state, onUpdateState = onUpdateState)
+                MainTab.SCHEDULE -> ScheduleScreen(state = state, onUpdateState = onUpdateState)
+                MainTab.STATS -> StatsScreen(
+                    state = state,
+                    isPiggyUnlocked = isPiggyUnlocked,
+                    onUnlockPiggy = { isPiggyUnlocked = true },
+                    onLockPiggy = { isPiggyUnlocked = false },
+                    onUpdateState = onUpdateState
+                )
+                MainTab.SETTINGS -> SettingsScreen(
+                    state = state,
+                    onLockPiggy = { isPiggyUnlocked = false },
+                    onUpdateState = onUpdateState
+                )
             }
         }
     }

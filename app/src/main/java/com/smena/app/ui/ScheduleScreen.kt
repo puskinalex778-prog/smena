@@ -55,9 +55,8 @@ import com.smena.app.data.ShiftRepository
 import com.smena.app.model.AppState
 import com.smena.app.model.SchedulePreset
 import com.smena.app.model.ShiftType
+import com.smena.app.ui.theme.LocalSmenaColors
 import com.smena.app.ui.theme.SmenaBlueBright
-import com.smena.app.ui.theme.SmenaTextPrimary
-import com.smena.app.ui.theme.SmenaTextSecondary
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -67,6 +66,7 @@ fun ScheduleScreen(
     state: AppState,
     onUpdateState: (AppState) -> Unit
 ) {
+    val colors = LocalSmenaColors.current
     val activeSchedule = remember(state) { ShiftRepository.activeSchedule(state) }
     val allSchedules = remember(state) { ShiftRepository.allSchedules(state) }
     val today = remember { LocalDate.now() }
@@ -101,7 +101,7 @@ fun ScheduleScreen(
         // Active cycle sync card: "What shift is TODAY?"
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.card),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -122,12 +122,12 @@ fun ScheduleScreen(
                             text = "Синхронизация с сегодня",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
-                            color = SmenaTextPrimary
+                            color = colors.textPrimary
                         )
                         Text(
                             text = "Нажми, какой день цикла приходится на сегодня (${DateFormatters.formatDayShort(today)}):",
                             fontSize = 12.sp,
-                            color = SmenaTextSecondary
+                            color = colors.textSecondary
                         )
                     }
                 }
@@ -168,7 +168,7 @@ fun ScheduleScreen(
             text = "Готовые и сохранённые графики",
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = SmenaTextPrimary,
+            color = colors.textPrimary,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
 
@@ -177,7 +177,9 @@ fun ScheduleScreen(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isSelected) Color(0xFFEFF6FF) else Color.White
+                    containerColor = if (isSelected) {
+                        if (colors.isDark) Color(0xFF1E3A8A) else Color(0xFFEFF6FF)
+                    } else colors.card
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -199,12 +201,12 @@ fun ScheduleScreen(
                                 text = preset.name,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = SmenaTextPrimary
+                                color = colors.textPrimary
                             )
                             Text(
                                 text = preset.description,
                                 fontSize = 12.sp,
-                                color = SmenaTextSecondary
+                                color = colors.textSecondary
                             )
                         }
                         if (preset.isCustom) {
@@ -269,7 +271,7 @@ fun ScheduleScreen(
         // Custom Schedule Builder
         Card(
             shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.card),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -278,12 +280,12 @@ fun ScheduleScreen(
                     text = "Конструктор своего графика",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SmenaTextPrimary
+                    color = colors.textPrimary
                 )
                 Text(
                     text = "Собери любую последовательность цикла (до 28 дней) — как душе угодно!",
                     fontSize = 12.sp,
-                    color = SmenaTextSecondary
+                    color = colors.textSecondary
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -302,7 +304,7 @@ fun ScheduleScreen(
                     text = "Нажми, чтобы добавить день в цикл:",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = SmenaTextSecondary
+                    color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
 
@@ -352,7 +354,7 @@ fun ScheduleScreen(
                         text = "Твой цикл (${customPattern.size} дн.):",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = SmenaTextPrimary
+                        color = colors.textPrimary
                     )
                     if (customPattern.isNotEmpty()) {
                         OutlinedButton(
@@ -370,7 +372,7 @@ fun ScheduleScreen(
                     Text(
                         text = "Пока пусто — нажми на кнопки выше, чтобы собрать цикл.",
                         fontSize = 12.sp,
-                        color = SmenaTextSecondary
+                        color = colors.textSecondary
                     )
                 } else {
                     FlowRow(
@@ -440,7 +442,7 @@ fun ScheduleScreen(
         // Shift hours settings
         Card(
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
+            colors = CardDefaults.cardColors(containerColor = colors.card),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -449,7 +451,7 @@ fun ScheduleScreen(
                     text = "Время смен (для карточки и виджета)",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    color = SmenaTextPrimary
+                    color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(

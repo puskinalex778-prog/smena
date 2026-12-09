@@ -8,107 +8,142 @@ import java.time.LocalDate
 enum class ShiftType(
     val title: String,
     val shortLabel: String,
+    val iconEmoji: String,
     val isWork: Boolean,
     val isNight: Boolean,
     val defaultHours: Int,
     val colorHex: Long,
     val lightBgHex: Long,
-    val textColorHex: Long
+    val darkBgHex: Long,
+    val textColorHex: Long,
+    val darkTextColorHex: Long
 ) {
     DAY(
         title = "Дневная смена",
         shortLabel = "Д",
-        isWork = true,
-        isNight = false,
-        defaultHours = 12,
-        colorHex = 0xFFF59E0B,
-        lightBgHex = 0xFFFEF3C7,
-        textColorHex = 0xFF92400E
-    ),
-    NIGHT(
-        title = "Ночная смена",
-        shortLabel = "Н",
-        isWork = true,
-        isNight = true,
-        defaultHours = 12,
-        colorHex = 0xFF4338CA,
-        lightBgHex = 0xFFE0E7FF,
-        textColorHex = 0xFF312E81
-    ),
-    FULL_24(
-        title = "Сутки",
-        shortLabel = "С",
-        isWork = true,
-        isNight = true,
-        defaultHours = 24,
-        colorHex = 0xFFEA580C,
-        lightBgHex = 0xFFFFEDD5,
-        textColorHex = 0xFF9A3412
-    ),
-    SLEEP_OFF(
-        title = "Отсыпной",
-        shortLabel = "О",
-        isWork = false,
-        isNight = false,
-        defaultHours = 0,
-        colorHex = 0xFF64748B,
-        lightBgHex = 0xFFE2E8F0,
-        textColorHex = 0xFF334155
-    ),
-    DAY_OFF(
-        title = "Выходной",
-        shortLabel = "В",
-        isWork = false,
-        isNight = false,
-        defaultHours = 0,
-        colorHex = 0xFF10B981,
-        lightBgHex = 0xFFD1FAE5,
-        textColorHex = 0xFF065F46
-    ),
-    VACATION(
-        title = "Отпуск",
-        shortLabel = "Отп",
-        isWork = false,
-        isNight = false,
-        defaultHours = 0,
-        colorHex = 0xFF06B6D4,
-        lightBgHex = 0xFFCFFAFE,
-        textColorHex = 0xFF155E75
-    ),
-    SICK(
-        title = "Больничный",
-        shortLabel = "Бол",
-        isWork = false,
-        isNight = false,
-        defaultHours = 0,
-        colorHex = 0xFFE11D48,
-        lightBgHex = 0xFFFFE4E6,
-        textColorHex = 0xFF9F1239
-    ),
-    EXTRA(
-        title = "Подработка",
-        shortLabel = "+",
+        iconEmoji = "☀️",
         isWork = true,
         isNight = false,
         defaultHours = 12,
         colorHex = 0xFFD97706,
+        lightBgHex = 0xFFFDE68A,
+        darkBgHex = 0xFF78350F,
+        textColorHex = 0xFF78350F,
+        darkTextColorHex = 0xFFFEF3C7
+    ),
+    NIGHT(
+        title = "Ночная смена",
+        shortLabel = "Н",
+        iconEmoji = "🌙",
+        isWork = true,
+        isNight = true,
+        defaultHours = 12,
+        colorHex = 0xFF4338CA,
+        lightBgHex = 0xFFC7D2FE,
+        darkBgHex = 0xFF312E81,
+        textColorHex = 0xFF1E1B4B,
+        darkTextColorHex = 0xFFE0E7FF
+    ),
+    FULL_24(
+        title = "Сутки",
+        shortLabel = "С",
+        iconEmoji = "⏰",
+        isWork = true,
+        isNight = true,
+        defaultHours = 24,
+        colorHex = 0xFFEA580C,
+        lightBgHex = 0xFFFED7AA,
+        darkBgHex = 0xFF7C2D12,
+        textColorHex = 0xFF7C2D12,
+        darkTextColorHex = 0xFFFFEDD5
+    ),
+    SLEEP_OFF(
+        title = "Отсыпной",
+        shortLabel = "О",
+        iconEmoji = "Zzz",
+        isWork = false,
+        isNight = false,
+        defaultHours = 0,
+        colorHex = 0xFF64748B,
+        lightBgHex = 0xFFF1F5F9,
+        darkBgHex = 0xFF1E293B,
+        textColorHex = 0xFF475569,
+        darkTextColorHex = 0xFF94A3B8
+    ),
+    DAY_OFF(
+        title = "Выходной",
+        shortLabel = "В",
+        iconEmoji = "🛋️",
+        isWork = false,
+        isNight = false,
+        defaultHours = 0,
+        colorHex = 0xFF10B981,
+        lightBgHex = 0xFFECFDF5,
+        darkBgHex = 0xFF064E3B,
+        textColorHex = 0xFF047857,
+        darkTextColorHex = 0xFF6EE7B7
+    ),
+    VACATION(
+        title = "Отпуск",
+        shortLabel = "Отп",
+        iconEmoji = "🏖️",
+        isWork = false,
+        isNight = false,
+        defaultHours = 0,
+        colorHex = 0xFF0891B2,
+        lightBgHex = 0xFFECFEFF,
+        darkBgHex = 0xFF164E63,
+        textColorHex = 0xFF0E7490,
+        darkTextColorHex = 0xFF67E8F9
+    ),
+    SICK(
+        title = "Больничный",
+        shortLabel = "Бол",
+        iconEmoji = "🤒",
+        isWork = false,
+        isNight = false,
+        defaultHours = 0,
+        colorHex = 0xFFE11D48,
+        lightBgHex = 0xFFFFF1F2,
+        darkBgHex = 0xFF881337,
+        textColorHex = 0xFFBE123C,
+        darkTextColorHex = 0xFFFDA4AF
+    ),
+    EXTRA(
+        title = "Подработка",
+        shortLabel = "+",
+        iconEmoji = "💰",
+        isWork = true,
+        isNight = false,
+        defaultHours = 12,
+        colorHex = 0xFFCA8A04,
         lightBgHex = 0xFFFEF08A,
-        textColorHex = 0xFF713F12
+        darkBgHex = 0xFF713F12,
+        textColorHex = 0xFF713F12,
+        darkTextColorHex = 0xFFFEF08A
     ),
     TIME_OFF(
         title = "Отгул",
         shortLabel = "Отг",
+        iconEmoji = "☕",
         isWork = false,
         isNight = false,
         defaultHours = 0,
         colorHex = 0xFF3B82F6,
-        lightBgHex = 0xFFDBEAFE,
-        textColorHex = 0xFF1E40AF
+        lightBgHex = 0xFFEFF6FF,
+        darkBgHex = 0xFF1E3A8A,
+        textColorHex = 0xFF1D4ED8,
+        darkTextColorHex = 0xFF93C5FD
     );
 
     val accentColor: Color get() = Color(colorHex)
     val lightBgColor: Color get() = Color(lightBgHex)
+    val darkBgColor: Color get() = Color(darkBgHex)
     val onLightColor: Color get() = Color(textColorHex)
+    val onDarkColor: Color get() = Color(darkTextColorHex)
+
+    fun bgColor(isDark: Boolean): Color = if (isDark) darkBgColor else lightBgColor
+    fun fgColor(isDark: Boolean): Color = if (isDark) onDarkColor else onLightColor
 
     companion object {
         val patternTypes = listOf(DAY, NIGHT, FULL_24, SLEEP_OFF, DAY_OFF)
@@ -142,6 +177,15 @@ data class DayOverride(
 )
 
 @Serializable
+data class AdvanceEntry(
+    val id: String,
+    val monthIso: String, // YYYY-MM
+    val dateIso: String,
+    val amount: Int,
+    val note: String = ""
+)
+
+@Serializable
 data class AppState(
     val activeScheduleId: String = "preset_dnov",
     val anchorDateIso: String = LocalDate.now().toString(),
@@ -151,7 +195,17 @@ data class AppState(
     val nightShiftTime: String = "20:00–08:00",
     val full24ShiftTime: String = "08:00–08:00",
     val ratePerShift: Int = 3500,
-    val nightBonusPercent: Int = 20
+    val nightBonusPercent: Int = 20,
+    val advances: List<AdvanceEntry> = emptyList(),
+    val calendarUseIcons: Boolean = true,
+    val darkTheme: Boolean = false,
+    val reminderEnabled: Boolean = false,
+    val reminderMinutesBefore: Int = 60,
+    val dayAlarmHour: Int = 6,
+    val dayAlarmMinute: Int = 30,
+    val nightAlarmHour: Int = 18,
+    val nightAlarmMinute: Int = 30,
+    val piggyPinCode: String? = null
 )
 
 data class ResolvedDay(
@@ -177,8 +231,11 @@ data class MonthStats(
     val swapDays: Int = 0,
     val totalWorkShifts: Int = 0,
     val totalHours: Int = 0,
-    val estimatedIncome: Int = 0
-)
+    val estimatedIncome: Int = 0,
+    val advancesTotal: Int = 0
+) {
+    val remainingIncome: Int get() = (estimatedIncome - advancesTotal).coerceAtLeast(0)
+}
 
 object BuiltInSchedules {
     val all: List<SchedulePreset> = listOf(
