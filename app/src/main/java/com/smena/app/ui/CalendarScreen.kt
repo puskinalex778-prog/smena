@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,7 +34,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,7 +69,6 @@ fun CalendarScreen(
     val today = remember { LocalDate.now() }
     var currentMonth by remember { mutableStateOf(YearMonth.from(today)) }
     var selectedDay by remember { mutableStateOf<LocalDate?>(null) }
-    var jokeOffset by remember { mutableIntStateOf(0) }
 
     val resolvedToday = remember(state, today) { ShiftRepository.resolveDay(state, today) }
     val resolvedTomorrow = remember(state, today) { ShiftRepository.resolveDay(state, today.plusDays(1)) }
@@ -90,8 +87,6 @@ fun CalendarScreen(
             resolvedToday = resolvedToday,
             resolvedTomorrow = resolvedTomorrow,
             scheduleName = activeSchedule.name,
-            jokeOffset = jokeOffset,
-            onNextJoke = { jokeOffset++ },
             onClickToday = { selectedDay = today }
         )
 
@@ -276,13 +271,11 @@ private fun TodayHeroCard(
     resolvedToday: ResolvedDay,
     resolvedTomorrow: ResolvedDay,
     scheduleName: String,
-    jokeOffset: Int,
-    onNextJoke: () -> Unit,
     onClickToday: () -> Unit
 ) {
     val shift = resolvedToday.effectiveShift
     val timeStr = ShiftRepository.shiftTimeFor(state, shift)
-    val phrase = remember(resolvedToday, jokeOffset) { ShiftHumor.phraseFor(resolvedToday, jokeOffset) }
+    val phrase = remember(resolvedToday) { ShiftHumor.phraseFor(resolvedToday) }
 
     Card(
         shape = RoundedCornerShape(24.dp),
@@ -341,27 +334,18 @@ private fun TodayHeroCard(
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                        Box(
                             modifier = Modifier
+                                .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(Color.White.copy(alpha = 0.14f))
-                                .clickable { onNextJoke() }
-                                .padding(horizontal = 8.dp, vertical = 5.dp)
+                                .padding(horizontal = 8.dp, vertical = 6.dp)
                         ) {
                             Text(
                                 text = phrase,
                                 fontSize = 12.sp,
                                 lineHeight = 15.sp,
-                                color = Color.White,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Другая шутка",
-                                tint = Color(0xFFFEF08A),
-                                modifier = Modifier.size(16.dp)
+                                color = Color.White
                             )
                         }
                     }
